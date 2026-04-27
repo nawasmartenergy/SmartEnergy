@@ -1,0 +1,145 @@
+<html>
+<head>
+<HTA:APPLICATION 
+    APPLICATIONNAME="Smart Energy Tracker"
+    BORDER="thin"
+    CAPTION="yes"
+    SHOWINTASKBAR="yes"
+    SINGLEINSTANCE="yes"
+    WINDOWSTATE="normal"
+/>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Smart Energy Tracker</title>
+
+<style>
+    body {
+        font-family: Arial;
+        background: #25204c; /* UBAH WARNA DI SINI */
+        color: rgb(0, 0, 0);
+        text-align: center;
+        padding: 30px;
+    }
+
+    .box {
+        background: #252552; /* UBAH DI SINI */
+        padding: 20px;
+        border-radius: 10px;
+        width: 300px;
+        margin: auto;
+    }
+
+    input {
+        width: 80%;
+        padding: 8px;
+        margin: 5px;
+        border-radius: 5px;
+        border: none;
+    }
+
+    button {
+        padding: 10px;
+        margin: 5px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .btn-save { background: #4CAF50; color: white; }
+    .btn-check { background: #2196F3; color: white; }
+    .btn-reset { background: #f44336; color: white; }
+
+    #hasil {
+        margin-top: 20px;
+        white-space: pre-line;
+        background: #ffffff;
+        padding: 10px;
+        border-radius: 5px;
+    }
+</style>
+</head>
+
+<body>
+
+<h2>Smart Energy Tracker</h2>
+
+<div class="box">
+    <input type="number" id="target" placeholder="Target kWh"><br>
+    <input type="number" id="biaya" placeholder="Biaya per kWh"><br>
+    <input type="number" id="batas" placeholder="Batas wajar"><br>
+    <input type="number" id="harian" placeholder="kWh hari ini"><br>
+
+    <button class="btn-save" onclick="simpan()">SIMPAN</button>
+    <button class="btn-check" onclick="analisis()">CEK STATUS</button>
+    <button class="btn-reset" onclick="reset()">RESET</button>
+</div>
+
+<div id="hasil"></div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("dataEnergi")) || [];
+
+function simpan() {
+    let val = document.getElementById("harian").value;
+
+    if(val !== "") {
+        data.push(parseInt(val));
+        localStorage.setItem("dataEnergi", JSON.stringify(data));
+
+        localStorage.setItem("target", document.getElementById("target").value);
+        localStorage.setItem("biaya", document.getElementById("biaya").value);
+        localStorage.setItem("batas", document.getElementById("batas").value);
+
+        alert("Tersimpan!");
+        document.getElementById("harian").value = "";
+    }
+}
+
+function analisis() {
+    let target = parseInt(localStorage.getItem("target")) || 0;
+    let biaya = parseFloat(localStorage.getItem("biaya")) || 0;
+    let batas = parseInt(localStorage.getItem("batas")) || 0;
+
+    let total = 0;
+    let melebihi = 0;
+
+    for(let x of data) {
+        total += x;
+        if(x > batas) melebihi++;
+    }
+
+    let rata = data.length ? (total / data.length) : 0;
+
+    let status = (rata > target) ? "BOROS" : "HEMAT";
+
+    let hasilText =
+`=== LAPORAN ENERGI ===
+Hari: ${data.length}
+Total: ${total} kWh
+Rata-rata: ${rata.toFixed(2)}
+Biaya: Rp ${total * biaya}
+Status: ${status}
+Melebihi batas: ${melebihi} kali`;
+
+    document.getElementById("hasil").innerText = hasilText;
+}
+
+function reset() {
+    data = [];
+    localStorage.clear();
+    document.getElementById("hasil").innerText = "";
+    alert("Data dihapus!");
+}
+
+// AUTO LOAD
+window.onload = function() {
+    document.getElementById("target").value = localStorage.getItem("target") || "";
+    document.getElementById("biaya").value = localStorage.getItem("biaya") || "";
+    document.getElementById("batas").value = localStorage.getItem("batas") || "";
+}
+</script>
+
+</body>
+</html>
